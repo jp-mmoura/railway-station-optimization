@@ -13,14 +13,18 @@ def code(s):
 
 # ======================================================================
 md(r"""
-# Implementação do Plano — Localização Otimizada de Estação Ferroviária
+# Railway Station Location Optimization
 
 ## Montes Claros (MG) — solução espacial, multiobjetivo e robusta
 
-Este notebook implementa, de ponta a ponta, o `plano_implementacao_localizacao_estacao.md`.
-Ele parte do **baseline convexo** da atividade original (`Atividade_Localizacao_Estacao_Trens_Montes_Claros.ipynb`)
-e evolui, em 18 fases, para uma solução que combina **dados espaciais → rede de transporte →
-multiobjetivo → incerteza → robustez → Machine Learning → decisão**.
+Onde implantar uma estação ferroviária urbana equilibrando **eficiência** (tempo total de
+acesso), **equidade** (pior tempo de acesso), **custo** e **robustez** frente à incerteza de
+demanda?
+
+Este notebook parte de um **baseline convexo** (localização contínua, modelo de Weber
+ponderado — ver `notebooks/convex-baseline-reference.ipynb`) e evolui, em 18 fases, para uma
+solução que combina **dados espaciais → rede de transporte → multiobjetivo → incerteza →
+robustez → Machine Learning → decisão**. A metodologia completa está em `docs/methodology.md`.
 
 > **Dados sintéticos.** Todos os dados são gerados de forma determinística (`SEED = 42`).
 > Os nomes remetem a Montes Claros, mas não constituem levantamento oficial. O objetivo é
@@ -1380,6 +1384,6 @@ nb["metadata"] = {
     "kernelspec": {"display_name": "estacao", "language": "python", "name": "estacao"},
     "language_info": {"name": "python"},
 }
-out = "Implementacao_Plano_Localizacao_Estacao_Montes_Claros.ipynb"
+out = "notebooks/railway-station-optimization.ipynb"
 nbf.write(nb, out)
 print("Notebook escrito:", out, "|", len(cells), "células")

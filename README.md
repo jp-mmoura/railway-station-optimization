@@ -1,71 +1,122 @@
-# Localização Otimizada de Estação Ferroviária — Montes Claros (MG)
+# Railway Station Location Optimization
 
-Implementação completa do `plano_implementacao_localizacao_estacao.md`, que parte do
-**baseline convexo** da atividade original e evolui, em 18 fases, para uma solução
-**espacial, multiobjetivo e robusta**.
+**Operations Research + spatial analysis + machine learning** to decide where to place an
+urban railway station, balancing **efficiency**, **equity**, **cost** and **robustness** under
+demand uncertainty.
 
-> ⚠️ **Dados sintéticos e determinísticos (`SEED = 42`).** Os nomes remetem a Montes Claros,
-> mas nada aqui constitui levantamento oficial ou recomendação de engenharia de transportes.
-> O objetivo é demonstrar a *arquitetura de decisão*.
+The project starts from a **convex continuous-location baseline** and grows, in 18 stages, into
+a spatial, multi-objective and robust decision pipeline:
 
-## Arquivos
+```
+Convex model → Spatial data → Transport network → Multi-objective
+→ Uncertainty → Robust optimization → Machine learning → Decision
+```
 
-| Arquivo | Conteúdo |
+The output is **not** a single "optimal point" but a set of **Pareto-optimal alternatives**
+with the efficiency × equity × cost × robustness trade-off made explicit for a decision maker.
+
+> Synthetic, deterministic data (`SEED = 42`). The setting evokes Montes Claros (MG, Brazil);
+> figures are illustrative, not an official transport study. Notebooks are written in Portuguese.
+
+---
+
+## Highlights
+
+- **Convex baseline** reproduced and validated with an automated acceptance test (global
+  optimum guaranteed; 65 multi-starts converge to one solution).
+- **~180 synthetic census sectors** with demographics, mobility and a social-vulnerability
+  index; demand generated from a latent feature function.
+- **Synthetic road network** (NetworkX) with a multi-modal access-**time** model
+  (walk + feeder bus + wait) replacing straight-line distance.
+- **Efficiency** (`min Σ wᵢ·tᵢⱼ`) and **equity** (`min maxᵢ tᵢⱼ`, minimax) models, plus a
+  **scalarized multi-objective** model and an explicit **Pareto frontier**.
+- **Uncertainty**: 6 scenarios, **robust optimization** (best worst-case & min–max regret),
+  and a **2,000-replication Monte Carlo** reporting each candidate's selection frequency.
+- **Machine learning** (Linear / Random Forest / Gradient Boosting, R² ≈ 0.89) to forecast
+  demand, fed back into the optimization.
+- **Multiple stations** via p-median (greedy + local search) with marginal-gain analysis, and
+  a **location + allocation + feeder-network** design (headways, fleet, system cost).
+- **Sensitivity analysis** (tornado), **stability tests**, a **non-convex extension**
+  (multiple local minima), and a **four-level validation** (mathematical, numerical, data,
+  operational — 17/17 checks passing).
+- A consolidated **dashboard** and a **managerial recommendation** with alternatives A/B/C.
+
+---
+
+## Repository layout
+
+| Path | Content |
 |---|---|
-| `Atividade_Localizacao_Estacao_Trens_Montes_Claros.ipynb` | Atividade original (baseline convexo + desafio ao aluno) |
-| `plano_implementacao_localizacao_estacao.md` | Plano de implementação (18 fases / 11 sprints) |
-| `Implementacao_Plano_Localizacao_Estacao_Montes_Claros.ipynb` | **Implementação do plano, executada de ponta a ponta** |
+| `notebooks/railway-station-optimization.ipynb` | **Main deliverable** — 18 stages, executed end to end (~1 min) |
+| `notebooks/convex-baseline-reference.ipynb` | Convex continuous-location baseline (weighted Weber model, SLSQP) |
+| `docs/methodology.md` | Full methodology: 18 stages, architecture, success criteria |
+| `scripts/build_notebook.py` | Regenerates the main notebook programmatically |
+| `requirements.txt` | Dependencies |
 
-## Progressão implementada
+---
 
-```
-Modelo Convexo → Dados Espaciais → Rede de Transporte → Multiobjetivo
-→ Incerteza → Robustez → Machine Learning → Decisão
-```
-
-| Fase | Seção | O que faz |
-|---|---|---|
-| 1 | §1 | Reproduz e valida o baseline convexo (Weber ponderado, SLSQP). Critério de aceite automatizado. |
-| 2 | §2 | Gera ~180 setores com demografia, mobilidade e IVS; demanda vem de uma função latente de características. |
-| 3 | §3 | Malha viária sintética (NetworkX) + modelo multimodal de **tempo** de acesso (caminhada + ônibus + espera). |
-| 4 | §4 | Conjunto finito de candidatos sobre nós da malha, filtrados por corredor, zonas ambientais/risco e espaçamento. |
-| 5 | §5 | Modelo de eficiência: `min Σ wᵢ·tᵢⱼ`. |
-| 6 | §6 | Modelo de equidade: `min maxᵢ tᵢⱼ` (minimax / centro-1). |
-| 7 | §7 | Multiobjetivo escalarizado: eficiência + equidade + custo + social (normalizados). |
-| 8 | §8 | Fronteira de Pareto sobre (eficiência, equidade, custo) — candidatos não dominados. |
-| 9 | §9 | Seis cenários de incerteza (multiplicadores de demanda por categoria + fator de tempo). |
-| 10 | §10 | Otimização robusta: melhor pior-caso e *min–max regret* entre cenários. |
-| 11 | §11 | Monte Carlo (2000 réplicas): distribuição das métricas e **frequência de escolha** de cada candidato. |
-| 12 | §12 | ML para prever demanda (Linear / Random Forest / Gradient Boosting); demanda prevista → otimização. |
-| 13 | §13 | Múltiplas estações: p-mediana (guloso + busca local) para p = 1..5 e ganho marginal. |
-| 14 | §14 | Location + Allocation + rede alimentadora (alocação, clustering, headway, frota, custo do sistema). |
-| 15 | §15 | Análise de sensibilidade (limiar, velocidade, crescimento, buffer) + tornado. |
-| 16 | §16 | Teste de estabilidade do modelo convexo (65 pontos iniciais → mesma solução global). |
-| 17 | §17 | Extensão não convexa (exterior de disco) → múltiplos mínimos locais. |
-| 18 | §18 | Validação em quatro níveis: matemática, numérica, dados, operacional. |
-| — | §19 | Dashboard + recomendação gerencial com alternativas A / B / C. |
-
-## Como executar
+## Getting started
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python3 -m ipykernel install --user --name estacao
-jupyter notebook Implementacao_Plano_Localizacao_Estacao_Montes_Claros.ipynb
+
+jupyter notebook notebooks/railway-station-optimization.ipynb
 ```
 
-Ou execução headless:
+Headless execution:
 
 ```bash
 python3 -m nbconvert --to notebook --execute --inplace \
-  Implementacao_Plano_Localizacao_Estacao_Montes_Claros.ipynb
+  --ExecutePreprocessor.kernel_name=estacao \
+  notebooks/railway-station-optimization.ipynb
 ```
 
-Tempo de execução: ~1 min.
+Regenerate the notebook from source:
 
-## Resultado
+```bash
+python3 scripts/build_notebook.py
+```
 
-O produto final **não** é *"a estação ótima é o ponto (X, Y)"*, e sim um conjunto de
-alternativas Pareto-ótimas com o trade-off **eficiência × equidade × custo × robustez**
-explicitado para a decisão. O ML é usado apenas para **estimar o parâmetro de demanda**;
-o núcleo da decisão permanece em Pesquisa Operacional, análise espacial e modelagem de incerteza.
+**Stack:** Python · NumPy · pandas · SciPy · NetworkX · scikit-learn · Matplotlib.
+
+---
+
+## Stage map
+
+| Stage | Section | Summary |
+|---|---|---|
+| 1 | §1 | Convex baseline + automated acceptance test |
+| 2 | §2 | Spatial sectors (demographics, mobility, vulnerability) |
+| 3 | §3 | Road network + multi-modal access-time model |
+| 4 | §4 | Finite candidate set filtered by corridor / protected zones / spacing |
+| 5 | §5 | Efficiency model (weighted total access time) |
+| 6 | §6 | Equity model (minimax / 1-center) |
+| 7 | §7 | Scalarized multi-objective (efficiency + equity + cost + social) |
+| 8 | §8 | Pareto frontier (non-dominated candidates) |
+| 9 | §9 | Uncertainty scenarios (demand & travel-time factors) |
+| 10 | §10 | Robust optimization (worst-case & min–max regret) |
+| 11 | §11 | Monte Carlo (2,000 replications) |
+| 12 | §12 | ML demand forecasting → optimization |
+| 13 | §13 | Multiple stations (p-median, p = 1..5) |
+| 14 | §14 | Location + allocation + feeder network |
+| 15 | §15 | Sensitivity analysis (tornado) |
+| 16 | §16 | Convex stability test |
+| 17 | §17 | Non-convex extension (local minima) |
+| 18 | §18 | Four-level validation |
+| — | §19 | Dashboard + managerial recommendation |
+
+---
+
+## Resumo (PT-BR)
+
+Projeto de **Pesquisa Operacional + análise espacial + machine learning** para decidir a
+localização de uma estação ferroviária urbana, equilibrando **eficiência**, **equidade**,
+**custo** e **robustez** sob incerteza de demanda. Parte de um **baseline convexo** de
+localização contínua e evolui, em 18 fases, para um pipeline espacial, multiobjetivo e robusto
+(`modelo convexo → dados espaciais → rede → multiobjetivo → incerteza → robustez → ML →
+decisão`). O resultado é um conjunto de **alternativas Pareto-ótimas** com o trade-off
+explicitado — não um único ponto ótimo. O ML entra apenas para **estimar a demanda**; o núcleo
+da decisão permanece em otimização. Dados sintéticos e determinísticos (`SEED = 42`). A
+metodologia completa está em [`docs/methodology.md`](docs/methodology.md).
