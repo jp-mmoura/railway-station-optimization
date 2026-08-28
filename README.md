@@ -48,7 +48,7 @@ with the efficiency × equity × cost × robustness trade-off made explicit for 
 | Path | Content |
 |---|---|
 | `notebooks/railway-station-optimization.ipynb` | **Main deliverable** — 18 stages, executed end to end (~1 min) |
-| `notebooks/convex-baseline-reference.ipynb` | Convex continuous-location baseline (weighted Weber model, SLSQP) |
+| `reference/convex-baseline-reference.ipynb` | Convex continuous-location baseline (weighted Weber model, SLSQP) |
 | `docs/methodology.md` | Full methodology: 18 stages, architecture, success criteria |
 | `scripts/build_notebook.py` | Regenerates the main notebook programmatically |
 | `requirements.txt` | Dependencies |

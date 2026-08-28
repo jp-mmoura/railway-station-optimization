@@ -22,7 +22,7 @@ acesso), **equidade** (pior tempo de acesso), **custo** e **robustez** frente à
 demanda?
 
 Este notebook parte de um **baseline convexo** (localização contínua, modelo de Weber
-ponderado — ver `notebooks/convex-baseline-reference.ipynb`) e evolui, em 18 fases, para uma
+ponderado — ver `reference/convex-baseline-reference.ipynb`) e evolui, em 18 fases, para uma
 solução que combina **dados espaciais → rede de transporte → multiobjetivo → incerteza →
 robustez → Machine Learning → decisão**. A metodologia completa está em `docs/methodology.md`.
 
